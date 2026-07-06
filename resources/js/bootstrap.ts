@@ -1,9 +1,10 @@
 import axios from 'axios';
 
 declare global {
-    interface Window {
-        axios: typeof axios;
-    }
+	interface Window {
+		// @ts-ignore
+		axios: typeof axios;
+	}
 }
 
 window.axios = axios;

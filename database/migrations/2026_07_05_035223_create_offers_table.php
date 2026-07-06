@@ -12,8 +12,8 @@ return new class extends Migration
 		{
 			$table->id();
 			$table->timestamps();
-			$table->integer('user_id');
-			$table->integer('lots_id');
+			$table->foreignId('user_id')->constrained('users');
+			$table->foreignId('lots_id')->constrained('lots');
 			$table->tinyText('money');
 			$table->unique(['user_id', 'lots_id'], 'user_id_lots_id');
 		});
