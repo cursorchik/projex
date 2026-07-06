@@ -8,6 +8,8 @@ return new class extends Migration
 {
 	public function up(): void
 	{
+		DB::table('lots')->truncate();
+
 		Schema::create('lots', function (Blueprint $table)
 		{
 			$table->id();

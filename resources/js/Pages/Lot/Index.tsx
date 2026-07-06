@@ -22,8 +22,14 @@ export default function Index({ items }: PageProps<{ items: Lot[] }>)
 				{items?.length ? items.map(value =>
 					<div key={value.id} className="p-2 bg-gray-200">
 						<p>{value.name}</p>
-						<Heart className="w-5 h-5 text-red-500" />
-						<Eye className="w-5 h-5 text-blue-500" />
+						<p className="flex items-center gap-1">
+							<Heart className="w-5 h-5 text-red-500"/>
+							{value.likes}
+						</p>
+						<p className="flex items-center gap-1">
+							<Eye className="w-5 h-5 text-blue-500"/>
+							{value.views}
+						</p>
 					</div>
 				) : <div>
 					<p>Лоты отсутствуют!!!!</p>

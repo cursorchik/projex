@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Lot;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -12,8 +13,17 @@ class LotController extends Controller
 	public function index()
 	{
 		return Inertia::render('Lot/Index', [
-			'items' => Lot::all()
+			'items' => Lot::where('user_id', '!=', Auth::id())
+						  ->orderBy('created_at', 'desc')
+						  ->get()
 		]);
+	}
+
+	public function myLots()
+	{
+		$lots = auth()->user()->lots()
+			->orderBy('created_at', 'desc')->get();
+		return Inertia::render('Lot/Index', ['items' => $lots]);
 	}
 
 	public function create()

@@ -5,14 +5,12 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function ()
-{
-    return Inertia::render('Lot/Index', [
-
-    ]);
+Route::get('/', function () {
+	return redirect()->route('lots.index');
 });
 
 Route::resource('lots', LotController::class);
+Route::get('/my-lots', [LotController::class, 'myLots'])->name('lots.my');
 
 Route::middleware('auth')->group(function ()
 {
