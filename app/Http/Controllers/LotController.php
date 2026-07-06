@@ -13,17 +13,24 @@ class LotController extends Controller
 	public function index()
 	{
 		return Inertia::render('Lot/Index', [
-			'items' => Lot::where('user_id', '!=', Auth::id())
-						  ->orderBy('created_at', 'desc')
-						  ->get()
+			'items' => Lot::with('author')
+						->where('user_id', '!=', Auth::id())
+						->orderBy('created_at', 'desc')
+						->get()
 		]);
 	}
 
 	public function myLots()
 	{
 		$lots = auth()->user()->lots()
-			->orderBy('created_at', 'desc')->get();
-		return Inertia::render('Lot/Index', ['items' => $lots]);
+					  ->with('author')
+					  ->orderBy('created_at', 'desc')
+					  ->get();
+
+		return Inertia::render('Lot/Index', [
+			'items' => $lots,
+			'isMyLots' => true
+		]);
 	}
 
 	public function create()

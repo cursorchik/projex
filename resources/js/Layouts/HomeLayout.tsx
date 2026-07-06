@@ -11,7 +11,7 @@ export default function HomeLayout({ children }: PropsWithChildren)
 	const menuItems = [
 		{ label: 'Главная', href: '/', icon: <HomeIcon className="w-5 h-5" /> },
 		{ label: 'Мои лоты', href: '/my-lots', icon: <ListIcon className="w-5 h-5" /> },
-		{ label: 'Создать лот', href: '/lots/create', icon: <PlusIcon className="w-5 h-5" /> },
+		// { label: 'Создать лот', href: '/lots/create', icon: <PlusIcon className="w-5 h-5" /> },
 	];
 
 	return (
