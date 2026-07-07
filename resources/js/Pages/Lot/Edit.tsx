@@ -7,6 +7,7 @@ interface Lot
 {
 	id: number;
 	name: string;
+	description: string;
 	ends_at: string | null;
 }
 
@@ -14,6 +15,7 @@ export default function Edit({lot}: PageProps<{ lot: Lot }>)
 {
 	const {data, setData, put, processing, errors} = useForm({
 		name: lot.name,
+		description: lot.description,
 		ends_at: lot.ends_at ? lot.ends_at.slice(0, 16) : '', // для input datetime-local
 	});
 
@@ -41,6 +43,17 @@ export default function Edit({lot}: PageProps<{ lot: Lot }>)
 							required
 						/>
 						{errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+					</div>
+
+					<div>
+						<label className="block text-sm font-medium text-gray-700">Описание</label>
+						<textarea
+							value={data.description}
+							onChange={e => setData('description', e.target.value)}
+							className="w-full border rounded px-3 py-2 h-24"
+							placeholder="Описание лота"
+						/>
+						{errors.description && <p className="text-red-500 text-sm">{errors.description}</p>}
 					</div>
 
 					<div>

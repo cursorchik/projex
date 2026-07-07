@@ -4,35 +4,70 @@ namespace App\Http\Controllers;
 
 use App\Models\Lot;
 use App\Models\LotView;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class LotController extends Controller
 {
-	public function index()
+	public function index(Request $request)
 	{
+		$query = Lot::with('author')
+					->where('user_id', '!=', Auth::id());
+
+		$this->applyFilters($query, $request);
+
 		return Inertia::render('Lot/Index', [
-			'items' => Lot::with('author')
-						->where('user_id', '!=', Auth::id())
-						->orderBy('created_at', 'desc')
-						->get()
+			'items' => $query->orderBy('created_at', 'desc')->get(),
+			'filters' => $request->only(['search', 'status', 'sort', 'direction', 'author_id']),
+			'authors' => User::orderBy('name')->get(['id', 'name']),
 		]);
 	}
 
-	public function myLots()
+	public function myLots(Request $request)
 	{
-		$lots = Auth::user()->lots()
-					  ->with('author')
-					  ->orderBy('created_at', 'desc')
-					  ->get();
+		$query = Auth::user()->lots()->with('author');
+
+		$this->applyFilters($query, $request);
 
 		return Inertia::render('Lot/Index', [
-			'items' => $lots,
-			'isMyLots' => true
+			'items' => $query->orderBy('created_at', 'desc')->get(),
+			'isMyLots' => true,
+			'filters' => $request->only(['search', 'status', 'sort', 'direction']),
 		]);
+	}
+
+	protected function applyFilters($query, Request $request): void
+	{
+		if ($search = $request->get('search')) {
+			$query->where('name', 'like', "%{$search}%");
+		}
+
+		if ($status = $request->get('status')) {
+			if ($status === 'active') {
+				$query->where('ends_at', '>', now())->whereNotNull('ends_at');
+			} elseif ($status === 'closed') {
+				$query->where('ends_at', '<', now());
+			} elseif ($status === 'not_started') {
+				$query->whereNull('ends_at');
+			}
+		}
+
+		if ($authorId = $request->get('author_id')) {
+			$query->where('user_id', $authorId);
+		}
+
+		$sort = $request->get('sort', 'created_at');
+		$direction = $request->get('direction', 'desc');
+		$allowedSorts = ['name', 'created_at', 'likes', 'views', 'ends_at'];
+
+		if (in_array($sort, $allowedSorts)) {
+			$query->orderBy($sort, $direction);
+		}
 	}
 
 	protected function registerView(Lot $lot): void
@@ -64,15 +99,17 @@ class LotController extends Controller
 	{
 		$validated = $request->validate([
 			'name' => 'required|string|max:255|unique:lots,name',
-			'ends_at' => 'nullable|date|after:now', // можно задать при создании
+			'description' => 'nullable|string|max:5000',
+			'ends_at' => 'nullable|date|after:now',
 		]);
 
 		$lot = Lot::create([
 			'name' => $validated['name'],
+			'description' => $validated['description'],
 			'likes' => 0,
 			'views' => 0,
 			'user_id' => auth()->id(),
-			'ends_at' => $validated['ends_at'] ?? now()->addDays(7)
+			'ends_at' => $validated['ends_at'] ?? now()->addDays(7),
 		]);
 
 		return redirect()->route('lots.show', $lot);
@@ -80,7 +117,7 @@ class LotController extends Controller
 
 	public function close(Lot $lot)
 	{
-		if (!$this->authorize('owner', $lot)) abort(403, 'Недостаточно прав.');
+		Gate::authorize('owner', $lot);
 
 		if (!$lot->isActive()) {
 			return back()->with('error', 'Торги уже завершены.');
@@ -92,19 +129,19 @@ class LotController extends Controller
 
 	public function reopen(Request $request, Lot $lot)
 	{
-		if (!$this->authorize('owner', $lot)) abort(403, 'Недостаточно прав.');
+		Gate::authorize('owner', $lot);
 
 		$validated = $request->validate([
 			'ends_at' => 'required|date|after:now',
 		]);
 
 		$lot->reopen(Carbon::parse($validated['ends_at']));
-		return back()->with('success', 'Торги возобновлены до '.$lot->ends_at);
+		return back()->with('success', 'Торги возобновлены до ' . $lot->ends_at);
 	}
 
 	public function updateEndsAt(Request $request, Lot $lot)
 	{
-		if ($this->authorize('owner', $lot)) abort(403, 'Недостаточно прав.');
+		Gate::authorize('owner', $lot);
 
 		if (!$lot->isActive() && !$lot->isNotStarted()) {
 			return back()->with('error', 'Нельзя изменить дату завершенных торгов.');
@@ -132,7 +169,7 @@ class LotController extends Controller
 
 	public function edit(Lot $lot)
 	{
-		if (!$this->authorize('owner', $lot)) abort(403, 'Недостаточно прав.');
+		Gate::authorize('owner', $lot);
 
 		return Inertia::render('Lot/Edit', [
 			'lot' => $lot,
@@ -141,7 +178,7 @@ class LotController extends Controller
 
 	public function update(Request $request, Lot $lot)
 	{
-		if (!$this->authorize('owner', $lot)) abort(403, 'Недостаточно прав.');
+		Gate::authorize('owner', $lot);
 
 		$validated = $request->validate([
 			'name' => [
@@ -150,6 +187,7 @@ class LotController extends Controller
 				'max:255',
 				Rule::unique('lots')->ignore($lot->id),
 			],
+			'description' => 'nullable|string|max:5000',
 			'ends_at' => 'nullable|date|after:now',
 		]);
 
@@ -163,7 +201,7 @@ class LotController extends Controller
 
 	public function destroy(Lot $lot)
 	{
-		if (!$this->authorize('owner', $lot)) abort(403, 'Недостаточно прав.');
+		Gate::authorize('owner', $lot);
 
 		$lot->delete();
 

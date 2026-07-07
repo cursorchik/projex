@@ -18,6 +18,7 @@ interface Offer {
 interface Lot {
 	id: number;
 	name: string;
+	description: string;
 	author: {
 		id: number;
 		name: string;
@@ -177,6 +178,12 @@ export default function Show({ lot }: PageProps<{ lot: Lot }>)
 					)}
 				</div>
 
+				{lot.description && (
+					<div className="bg-white rounded-xl shadow-md p-6 mb-6">
+						<h3 className="font-semibold text-gray-700">Описание</h3>
+						<p className="text-gray-600 whitespace-pre-wrap mt-1">{lot.description}</p>
+					</div>
+				)}
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 					<div className="md:col-span-2 bg-white rounded-xl shadow-md p-6">
 						<h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
