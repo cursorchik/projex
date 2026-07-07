@@ -1,11 +1,11 @@
-import { Head } from '@inertiajs/react';
-import HomeLayout from '@/Layouts/HomeLayout';
-import { useForm } from '@inertiajs/react';
+import {Head, useForm} from '@inertiajs/react';
 import { FormEvent } from 'react';
+import HomeLayout from '@/Layouts/HomeLayout'
 
 export default function Create() {
 	const { data, setData, post, processing, errors } = useForm({
 		name: '',
+		ends_at: '', // будет строка для input datetime-local
 	});
 
 	const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -16,34 +16,31 @@ export default function Create() {
 	return (
 		<HomeLayout>
 			<Head title="Создание лота" />
-
 			<div className="max-w-md mx-auto bg-white p-6 rounded-xl shadow-md">
-				<h2 className="text-2xl font-bold mb-6 text-gray-800">Создать новый лот</h2>
-
+				<h2 className="text-2xl font-bold mb-6">Создать новый лот</h2>
 				<form onSubmit={submit} className="flex flex-col gap-4">
 					<div>
-						<label className="block text-sm font-medium text-gray-700 mb-1">
-							Название лота
-						</label>
+						<label className="block text-sm font-medium text-gray-700">Название</label>
 						<input
 							type="text"
-							name="name"
 							value={data.name}
-							onChange={(e) => setData('name', e.target.value)}
-							className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-							placeholder="Введите название"
-							autoFocus
+							onChange={e => setData('name', e.target.value)}
+							className="w-full border rounded px-3 py-2"
+							required
 						/>
-						{errors.name && (
-							<p className="mt-1 text-sm text-red-500">{errors.name}</p>
-						)}
+						{errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
 					</div>
-
-					<button
-						type="submit"
-						disabled={processing}
-						className="w-full py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
-					>
+					<div>
+						<label className="block text-sm font-medium text-gray-700">Дата окончания торгов (необязательно)</label>
+						<input
+							type="datetime-local"
+							value={data.ends_at}
+							onChange={e => setData('ends_at', e.target.value)}
+							className="w-full border rounded px-3 py-2"
+						/>
+						{errors.ends_at && <p className="text-red-500 text-sm">{errors.ends_at}</p>}
+					</div>
+					<button type="submit" disabled={processing} className="bg-blue-500 text-white py-2 rounded">
 						{processing ? 'Создание...' : 'Создать лот'}
 					</button>
 				</form>

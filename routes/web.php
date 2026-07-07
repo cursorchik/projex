@@ -1,16 +1,24 @@
 <?php
 
 use App\Http\Controllers\LotController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-	return redirect()->route('lots.index');
+Route::middleware('auth')->group(function ()
+{
+	Route::get('/', function () {
+		return redirect()->route('lots.index');
+	});
+
+	Route::resource('lots', LotController::class);
+	Route::get('/my-lots', [LotController::class, 'myLots'])->name('lots.my');
+
+	Route::post('/lots/{lot}/offers', [OfferController::class, 'store'])->name('offers.store');
+	Route::post('/lots/{lot}/close', [LotController::class, 'close'])->name('lots.close');
+	Route::post('/lots/{lot}/reopen', [LotController::class, 'reopen'])->name('lots.reopen');
+	Route::put('/lots/{lot}/ends-at', [LotController::class, 'updateEndsAt'])->name('lots.updateEndsAt');
 });
-
-Route::resource('lots', LotController::class);
-Route::get('/my-lots', [LotController::class, 'myLots'])->name('lots.my');
 
 Route::middleware('auth')->group(function ()
 {
