@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\NotificationHelper;
 use App\Models\Lot;
 use App\Models\LotView;
 use App\Models\User;
@@ -43,11 +44,11 @@ class LotController extends Controller
 
 	protected function applyFilters($query, Request $request): void
 	{
-		if ($search = $request->get('search')) {
-			$query->where('name', 'like', "%{$search}%");
+		if ($search = $request->input('search')) {
+			$query->where('name', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%");
 		}
 
-		if ($status = $request->get('status')) {
+		if ($status = $request->input('status')) {
 			if ($status === 'active') {
 				$query->where('ends_at', '>', now())->whereNotNull('ends_at');
 			} elseif ($status === 'closed') {
@@ -57,12 +58,12 @@ class LotController extends Controller
 			}
 		}
 
-		if ($authorId = $request->get('author_id')) {
+		if ($authorId = $request->input('author_id')) {
 			$query->where('user_id', $authorId);
 		}
 
-		$sort = $request->get('sort', 'created_at');
-		$direction = $request->get('direction', 'desc');
+		$sort = $request->input('sort', 'created_at');
+		$direction = $request->input('direction', 'desc');
 		$allowedSorts = ['name', 'created_at', 'likes', 'views', 'ends_at'];
 
 		if (in_array($sort, $allowedSorts)) {
@@ -124,6 +125,13 @@ class LotController extends Controller
 		}
 
 		$lot->close();
+
+		NotificationHelper::notifyLotAuthor(
+			$lot,
+			"Торги по вашему лоту «{$lot->name}» были закрыты.",
+			'lot_closed'
+		);
+
 		return back()->with('success', 'Торги закрыты.');
 	}
 
@@ -136,6 +144,13 @@ class LotController extends Controller
 		]);
 
 		$lot->reopen(Carbon::parse($validated['ends_at']));
+
+		NotificationHelper::notifyLotAuthor(
+			$lot,
+			"Торги по вашему лоту «{$lot->name}» были возобновлены до {$lot->ends_at}.",
+			'lot_reopened'
+		);
+
 		return back()->with('success', 'Торги возобновлены до ' . $lot->ends_at);
 	}
 

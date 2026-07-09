@@ -4,6 +4,7 @@ import { PropsWithChildren } from 'react';
 import {HomeIcon, ListIcon, PlusIcon} from 'lucide-react'
 import Sidebar from '@/Components/Sidebar';
 import Dropdown from '@/Components/Dropdown'
+import Notifications from '@/Components/Notifications'
 
 export default function HomeLayout({ children }: PropsWithChildren)
 {
@@ -11,15 +12,16 @@ export default function HomeLayout({ children }: PropsWithChildren)
 
 	const menuItems = [
 		{ label: 'Главная', href: '/', icon: <HomeIcon className="w-5 h-5" /> },
-		{ label: 'Мои лоты', href: '/my-lots', icon: <ListIcon className="w-5 h-5" /> },
-		// { label: 'Создать лот', href: '/lots/create', icon: <PlusIcon className="w-5 h-5" /> },
+		{ label: 'Мои лоты', href: '/my-lots', icon: <ListIcon className="w-5 h-5" /> }
 	];
 
 	return (
-		<div className="flex flex-col h-screen"> {/* вместо min-h-screen используем h-screen */}
+		<div className="flex flex-col h-screen">
 			<div className="p-2 border-b border-gray-400 flex-none flex justify-between items-center">
 				<Link href="/" className="block w-10 h-10 bg-black"/>
-				<Dropdown>
+				<div className="flex gap-4">
+					<Notifications />
+					<Dropdown>
 					<Dropdown.Trigger>
                         <span className="inline-flex rounded-md">
                             <button
@@ -52,12 +54,11 @@ export default function HomeLayout({ children }: PropsWithChildren)
 						</Dropdown.Link>
 					</Dropdown.Content>
 				</Dropdown>
+				</div>
 			</div>
 
-			{/* Основная сетка – занимает всё оставшееся место */}
 			<div className="grid grid-cols-[200px_auto] flex-1 overflow-hidden min-h-0">
 				<Sidebar items={menuItems} currentRoute={url} />
-				{/* Контентная область – прокручивается, если контент выше */}
 				<div className="p-2 overflow-y-auto">
 					{children}
 				</div>

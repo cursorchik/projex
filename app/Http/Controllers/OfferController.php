@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\NotificationHelper;
 use App\Models\Lot;
 use App\Models\Offer;
+use App\Notifications\GeneralNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -46,11 +48,48 @@ class OfferController extends Controller
 			]);
 		}
 
+		$lot->load('author');
+
 		$offer = Offer::create([
 			'user_id' => Auth::id(),
 			'lots_id' => $lot->id,
 			'money'   => $validated['money'],
 		]);
+
+		if (!$lot->author) {
+			\Log::error('Автор не найден');
+		}
+		else
+		{
+			$lot->author->notify(new GeneralNotification(
+				"Пользователь {$offer->user->name} сделал ставку в размере {$offer->money} на ваш лот «{$lot->name}».",
+				'new_bid',
+				$lot->id
+			));
+		}
+
+//		NotificationHelper::notifyLotAuthor(
+//			$lot,
+//			"Пользователь \"{$offer->user->name}\" сделал ставку в размере {$offer->money} на ваш лот «{$lot->name}».",
+//			'new_bid'
+//		);
+
+		// Уведомление пользователю, чью ставку перебили (если была предыдущая максимальная)
+		$previousMaxOffer = Offer::where('lots_id', $lot->id)
+								 ->where('user_id', '!=', Auth::id())
+								 ->where('money', '<', $offer->money)
+								 ->orderBy('money', 'desc')
+								 ->first();
+
+		if ($previousMaxOffer)
+		{
+			NotificationHelper::notifyUser(
+				$previousMaxOffer->user,
+				"Вашу ставку в размере {$previousMaxOffer->money} перебил \"{$offer->user->name}\" на лоте «{$lot->name}».",
+				'outbid',
+				$lot
+			);
+		}
 
 		return back()->with('success', "Ставка в размере {$offer->money} успешно сделана!");
 	}
