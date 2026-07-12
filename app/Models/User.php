@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -21,6 +22,13 @@ class User extends Authenticatable
 	public function lots(): HasMany
 	{
 		return $this->hasMany(Lot::class);
+	}
+
+	public function chatRooms(): BelongsToMany
+	{
+		return $this->belongsToMany(ChatRoom::class, 'chat_room_user')
+					->withPivot('last_read_at')
+					->withTimestamps();
 	}
 
     protected function casts(): array

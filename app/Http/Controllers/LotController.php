@@ -176,7 +176,7 @@ class LotController extends Controller
 	{
 		$this->registerView($lot);
 
-		$lot->load(['author', 'offers.user']);
+		$lot->load(['author', 'offers.user', 'chatRoom']);
 		return Inertia::render('Lot/Show', [
 			'lot' => $lot,
 		]);

@@ -1,7 +1,7 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import {Link, usePage} from '@inertiajs/react';
 import { PropsWithChildren } from 'react';
-import {HomeIcon, ListIcon, PlusIcon} from 'lucide-react'
+import {HomeIcon, ListIcon, MessageSquare, PlusIcon} from 'lucide-react'
 import Sidebar from '@/Components/Sidebar';
 import Dropdown from '@/Components/Dropdown'
 import Notifications from '@/Components/Notifications'
@@ -10,10 +10,15 @@ export default function HomeLayout({ children }: PropsWithChildren)
 {
 	const { url, props } = usePage();
 
+	const { unreadChatsCount } = props;
+
 	const menuItems = [
 		{ label: 'Главная', href: '/', icon: <HomeIcon className="w-5 h-5" /> },
-		{ label: 'Мои лоты', href: '/my-lots', icon: <ListIcon className="w-5 h-5" /> }
+		{ label: 'Мои лоты', href: '/my-lots', icon: <ListIcon className="w-5 h-5" /> },
+		{ label: 'Чаты', href: '/chats', icon: <MessageSquare className="w-5 h-5" />, badge: unreadChatsCount > 0 ? unreadChatsCount : undefined, },
 	];
+
+
 
 	return (
 		<div className="flex flex-col h-screen">

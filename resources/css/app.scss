@@ -1,3 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.scroll-thin {
+	scrollbar-width: thin;
+}

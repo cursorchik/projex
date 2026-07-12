@@ -1,16 +1,24 @@
 <?php
 
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\LotController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
+
 Route::middleware('auth')->group(function ()
 {
 	Route::get('/', function () {
 		return redirect()->route('lots.index');
 	});
+
+	Route::get('/chats', [ChatController::class, 'index'])->name('chat.index');
+	Route::get('/chats/{id}', [ChatController::class, 'show'])->name('chat.show');
+//	Route::get('/chats/{id}/{message_id}/{notification_id}', [ChatController::class, 'showFromNotification'])->name('chat.show_from_notification');
+	Route::post('/lots/{lot}/chat', [ChatController::class, 'store'])->name('chat.store');
+	Route::post('/chats/{chat}/message', [ChatController::class, 'sendMessage'])->name('chat.message');
 
 	Route::resource('lots', LotController::class);
 	Route::get('/my-lots', [LotController::class, 'myLots'])->name('lots.my');
@@ -20,15 +28,12 @@ Route::middleware('auth')->group(function ()
 	Route::post('/lots/{lot}/reopen', [LotController::class, 'reopen'])->name('lots.reopen');
 	Route::put('/lots/{lot}/ends-at', [LotController::class, 'updateEndsAt'])->name('lots.updateEndsAt');
 
-	Route::put('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
-	Route::put('/notifications/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-as-read');
-});
+	Route::get('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
+	Route::get('/notifications/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-as-read');
 
-Route::middleware('auth')->group(function ()
-{
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+	Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+	Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+	Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

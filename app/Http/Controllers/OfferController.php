@@ -67,14 +67,6 @@ class OfferController extends Controller
 				$lot->id
 			));
 		}
-
-//		NotificationHelper::notifyLotAuthor(
-//			$lot,
-//			"Пользователь \"{$offer->user->name}\" сделал ставку в размере {$offer->money} на ваш лот «{$lot->name}».",
-//			'new_bid'
-//		);
-
-		// Уведомление пользователю, чью ставку перебили (если была предыдущая максимальная)
 		$previousMaxOffer = Offer::where('lots_id', $lot->id)
 								 ->where('user_id', '!=', Auth::id())
 								 ->where('money', '<', $offer->money)

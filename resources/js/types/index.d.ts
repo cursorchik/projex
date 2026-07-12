@@ -26,4 +26,5 @@ export type PageProps<
     auth: {
         user: User;
     };
+	unreadChatsCount: number
 };

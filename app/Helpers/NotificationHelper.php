@@ -5,7 +5,6 @@ namespace App\Helpers;
 use App\Models\Lot;
 use App\Models\User;
 use App\Notifications\GeneralNotification;
-use Illuminate\Support\Facades\Notification;
 
 class NotificationHelper
 {

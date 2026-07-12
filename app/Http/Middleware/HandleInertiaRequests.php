@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ChatRoom;
 use Inertia\Middleware;
 use Illuminate\Http\Request;
 
@@ -17,6 +18,7 @@ class HandleInertiaRequests extends Middleware
 	public function share(Request $request): array
 	{
 		$user = $request->user();
+		$unreadChatsCount = $user ? ChatRoom::getUnreadChatsCountForUser($user) : 0;
 
 		return [
 			...parent::share($request),
@@ -26,6 +28,12 @@ class HandleInertiaRequests extends Middleware
 					'notifications' => $user->notifications()->latest()->take(10)->get(),
 				] : null,
 			],
+			'unreadChatsCount' => function () use ($request) {
+				if ($request->user()) {
+					return ChatRoom::getUnreadChatsCountForUser($request->user());
+				}
+				return 0;
+			},
 		];
 	}
 }
