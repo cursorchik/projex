@@ -74,7 +74,7 @@ export default function Notifications()
 								{
 									if (notification.data.type === 'new_chat_message')
 									{
-										const url = route('chat.show', { id: notification.data.chat_room_id });
+										const url = route('chat.show', {id: notification.data.chat_room_id});
 
 										return <Link
 											key={notification.id}
@@ -97,7 +97,7 @@ export default function Notifications()
 									{
 										return <Link
 											key={notification.id}
-											href={route('notifications.mark-as-read', {id: notification.id})}
+											href={route(`notifications.mark-as-read/${notification.data.chat_room_id}`)}
 											className={`block p-3 hover:bg-gray-50 transition cursor-pointer ${!notification.read_at ? 'bg-blue-50' : ''}`}
 										>
 											<div className="text-sm text-gray-800">{notification.data.message}</div>

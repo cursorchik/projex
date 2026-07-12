@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewMessage;
 use App\Models\Lot;
 use App\Models\Message;
 use App\Models\ChatRoom;
@@ -33,11 +34,13 @@ class ChatController extends Controller
 	{
 		$chat = ChatRoom::findOrFail($chat_id);
 
+		$firstUnread = $chat->getFirstUnreadMessageForUser(Auth::user());
+		\Log::info('firstUnread ID: ' . ($firstUnread?->id ?? 'null'));
+		$firstUnreadID = $firstUnread?->id;
+
 		if (!$chat->users()->where('user_id', Auth::id())->exists()) {
 			abort(403, 'Ошибка открытия чата!!!');
 		}
-
-		$chat->users()->updateExistingPivot(Auth::id(), ['last_read_at' => now()]);
 
 		Auth::user()->unreadNotifications()
 			->where('type', GeneralNotification::class)
@@ -47,7 +50,8 @@ class ChatController extends Controller
 		$chat->load(['messages.user', 'lot', 'users']);
 
 		return Inertia::render('Chat/Show', [
-			'chat' => $chat
+			'chat' => $chat,
+			'first_unread_message_id' => $firstUnreadID,
 		]);
 	}
 
@@ -82,11 +86,13 @@ class ChatController extends Controller
 			abort(403);
 		}
 
-		Message::create([
+		$message = Message::create([
 			'chat_room_id' => $chat->id,
 			'user_id' => Auth::id(),
 			'body' => $request->body,
 		]);
+
+		broadcast(new NewMessage($message));
 
 		$otherUsers = $chat->users()->where('user_id', '!=', Auth::id())->get();
 
@@ -124,5 +130,32 @@ class ChatController extends Controller
 		}
 
 		return back()->with('success', 'Сообщение отправлено');
+	}
+
+	public function markAsRead(Request $request, ChatRoom $chat)
+	{
+		if (!$chat->users()->where('user_id', Auth::id())->exists()) {
+			return response()->json(['error' => 'Forbidden'], 403);
+		}
+
+		$request->validate([
+			'message_id' => 'required|exists:messages,id',
+		]);
+
+		$message = Message::findOrFail($request->message_id);
+		if ($message->chat_room_id !== $chat->id) {
+			return response()->json(['error' => 'Message does not belong to this chat'], 400);
+		}
+
+		$chat->users()->updateExistingPivot(Auth::id(), [
+			'last_read_at' => $message->created_at,
+		]);
+
+//		Auth::user()->unreadNotifications()
+//			->where('type', GeneralNotification::class)
+//			->whereJsonContains('data->chat_room_id', $chat->id)
+//			->update(['read_at' => now()]);
+
+		return response()->json(['success' => true]);
 	}
 }

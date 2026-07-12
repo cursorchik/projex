@@ -34,7 +34,22 @@ class ChatRoom extends Model
 	{
 		$pivot = $this->users()->where('user_id', $user->id)->first()?->pivot;
 		$lastRead = $pivot?->last_read_at ?? $user->created_at;
-		return $this->messages()->where('created_at', '>', $lastRead)->count();
+		return $this->messages()
+					->where('created_at', '>', $lastRead)
+					->where('user_id', '!=', $user->id) // <-- исключаем сообщения самого пользователя
+					->count();
+	}
+
+	public function getFirstUnreadMessageForUser(User $user): ?Message
+	{
+		$pivot = $this->users()->where('user_id', $user->id)->first()?->pivot;
+		$lastRead = $pivot?->last_read_at ?? $user->created_at;
+
+		return $this->messages()
+					->where('created_at', '>', $lastRead)
+					->where('user_id', '!=', $user->id) // <-- исключаем свои сообщения
+					->orderBy('created_at', 'asc')
+					->first();
 	}
 
 	public static function getUnreadChatsCountForUser(User $user): int

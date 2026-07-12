@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\TestEvent;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\LotController;
 use App\Http\Controllers\NotificationController;
@@ -10,13 +11,18 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function ()
 {
+	Route::get('/test-broadcast', function () {
+		broadcast(new TestEvent('Привет из маршрута!'));
+		return 'Событие отправлено!';
+	});
+
 	Route::get('/', function () {
 		return redirect()->route('lots.index');
 	});
 
 	Route::get('/chats', [ChatController::class, 'index'])->name('chat.index');
 	Route::get('/chats/{id}', [ChatController::class, 'show'])->name('chat.show');
-//	Route::get('/chats/{id}/{message_id}/{notification_id}', [ChatController::class, 'showFromNotification'])->name('chat.show_from_notification');
+	Route::post('/chats/{chat}/read', [ChatController::class, 'markAsRead'])->name('chat.read');
 	Route::post('/lots/{lot}/chat', [ChatController::class, 'store'])->name('chat.store');
 	Route::post('/chats/{chat}/message', [ChatController::class, 'sendMessage'])->name('chat.message');
 

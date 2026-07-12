@@ -27,6 +27,8 @@
         "vite": "^5.0.0"
     },
     "dependencies": {
-        "lucide-react": "^1.23.0"
+        "laravel-echo": "^1.16.0",
+        "lucide-react": "^1.23.0",
+        "pusher-js": "^8.4.0-rc2"
     }
 }

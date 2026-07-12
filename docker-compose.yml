@@ -1,81 +1,99 @@
 services:
-  nginx:
-    build:
-      context: ./docker/nginx
-      dockerfile: Dockerfile
-    volumes:
-    - ./:/var/www
-    environment:
-      - "DB_PORT=3306"
-      - "DB_HOST=mysql"
-      - "XDG_CONFIG_HOME=/app"
-    ports:
-    - "8080:80"
-    links:
-      - php-fpm
-      - node
+    nginx:
+        build:
+            context: ./docker/nginx
+            dockerfile: Dockerfile
+        volumes:
+            - ./:/var/www
+        environment:
+            - "DB_PORT=3306"
+            - "DB_HOST=mysql"
+            - "XDG_CONFIG_HOME=/app"
+        ports:
+            - "8080:80"
+        links:
+            - php-fpm
+            - node
 
-  php-fpm:
-    build:
-      context: ./docker/php-fpm
-      dockerfile: Dockerfile
-    volumes:
-      - ./:/var/www
-    environment:
-      - "DB_PORT=3306"
-      - "DB_HOST=mysql"
-    links:
-      - mysql
-      - node
-
-
-  php-cli:
-    build:
-      context: ./docker/php-cli
-      dockerfile: Dockerfile
-    volumes:
-      - ./:/var/www
-    environment:
-      - "DB_PORT=3306"
-      - "DB_HOST=mysql"
-      - "COMPOSER_MEMORY_LIMIT=-1"
-    links:
-      - mysql
-    tty: true
+    php-fpm:
+        build:
+            context: ./docker/php-fpm
+            dockerfile: Dockerfile
+        volumes:
+            - ./:/var/www
+        environment:
+            - "DB_PORT=3306"
+            - "DB_HOST=mysql"
+        links:
+            - mysql
+            - node
 
 
-  mysql:
-    image: mysql:8.0
-    volumes:
-      - database:/var/lib/mysql
-    environment:
-      - "MYSQL_ROOT_PASSWORD=web"
-      - "MYSQL_USER=web"
-      - "MYSQL_PASSWORD=web"
-      - "MYSQL_DATABASE=web"
-    ports:
-      - "33061:3306"
+    php-cli:
+        build:
+            context: ./docker/php-cli
+            dockerfile: Dockerfile
+        volumes:
+            - ./:/var/www
+        environment:
+            - "DB_PORT=3306"
+            - "DB_HOST=mysql"
+            - "COMPOSER_MEMORY_LIMIT=-1"
+        links:
+            - mysql
+        tty: true
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin
-    container_name: pma_projex
-    environment:
-      - PMA_HOST=mysql
-      - PMA_USER=web
-      - PMA_PASSWORD=web
-      - UPLOAD_LIMIT=64M
-    restart: always
-    ports:
-      - "8081:80"
 
-  node:
-    image: node:20-alpine
-    ports:
-        - "5173:5173"
-    command: npm run dev
-    volumes:
-    - ./:/var/www
-    working_dir: /var/www
+    mysql:
+        image: mysql:8.0
+        volumes:
+            - database:/var/lib/mysql
+        environment:
+            - "MYSQL_ROOT_PASSWORD=web"
+            - "MYSQL_USER=web"
+            - "MYSQL_PASSWORD=web"
+            - "MYSQL_DATABASE=web"
+        ports:
+            - "33061:3306"
+
+    phpmyadmin:
+        image: phpmyadmin/phpmyadmin
+        container_name: pma_projex
+        environment:
+            - PMA_HOST=mysql
+            - PMA_USER=web
+            - PMA_PASSWORD=web
+            - UPLOAD_LIMIT=64M
+        restart: always
+        ports:
+            - "8081:80"
+
+    node:
+        image: node:20-alpine
+        ports:
+            - "5173:5173"
+        command: npm run dev
+        volumes:
+            - ./:/var/www
+        working_dir: /var/www
+
+    soketi:
+        image: quay.io/soketi/soketi:0.34-16-debian
+        container_name: soketi_projex
+        ports:
+            - "6001:6001"
+            - "9601:9601"
+        volumes:
+            - ./soketi-config.json:/app/config.json
+        environment:
+            SOKETI_DEBUG: 1
+        command: soketi start --config=/app/config.json
+        restart: unless-stopped
 
 volumes:
-  database:
+    database:
+
+networks:
+    default:
+        name: projex_network
+        driver: bridge
