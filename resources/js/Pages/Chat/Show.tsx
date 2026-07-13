@@ -1,31 +1,17 @@
-import {PageProps} from '@/types';
+import {MessageType, PageProps, UserType} from '@/types';
 import {Head, router, useForm, usePage} from '@inertiajs/react';
 import HomeLayout from '@/Layouts/HomeLayout';
 import {FormEvent, useEffect, useRef, useState, useCallback} from 'react';
 import {Send} from 'lucide-react';
 import axios from 'axios';
 
-interface Message
-{
-	id: number;
-	body: string;
-	user_id: number;
-	user: { name: string };
-	created_at: string;
-}
-
-interface User
-{
-	id: number;
-	name: string;
-}
 
 interface Chat
 {
 	id: number;
 	lot: { id: number; name: string } | null;
-	users: User[];
-	messages: Message[];
+	users: UserType[];
+	messages: MessageType[];
 }
 
 export default function Show({chat, first_unread_message_id }: PageProps<{ chat: Chat; first_unread_message_id?: number }>)
@@ -118,22 +104,22 @@ export default function Show({chat, first_unread_message_id }: PageProps<{ chat:
 		}
 	}, [first_unread_message_id, messages]);
 
-	useEffect(() =>
-	{
-		if (!chat.id) return;
-
-		const channel = window.Echo.private(`chat.${chat.id}`).listen('NewMessage', (e: any) =>
-		{
-			console.log('[WebSocket] Новое сообщение:', e.message);
-			setMessages(prev => [...prev, e.message]);
-			if (e.message.user_id === user.id) messagesEndRef.current?.scrollIntoView({behavior: 'smooth'});
-		});
-
-		return () =>
-		{
-			channel.stopListening('NewMessage');
-		};
-	}, [chat.id, user.id]);
+	// useEffect(() =>
+	// {
+	// 	if (!chat.id) return;
+	//
+	// 	const channel = window.Echo.private(`chat.${chat.id}`).listen('NewMessage', (e: any) =>
+	// 	{
+	// 		console.log('[WebSocket] Новое сообщение:', e.message);
+	// 		setMessages(prev => [...prev, e.message]);
+	// 		if (e.message.user_id === user.id) messagesEndRef.current?.scrollIntoView({behavior: 'smooth'});
+	// 	});
+	//
+	// 	return () =>
+	// 	{
+	// 		channel.stopListening('NewMessage');
+	// 	};
+	// }, [chat.id, user.id]);
 
 	const submit = (e: FormEvent<HTMLFormElement>) =>
 	{

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\NewMessage;
+use App\Events\NewMessageNotification;
 use App\Models\Lot;
 use App\Models\Message;
 use App\Models\ChatRoom;
@@ -127,6 +128,15 @@ class ChatController extends Controller
 					count: 1,
 				));
 			}
+		}
+
+		$otherUsers = $chat->users()->where('user_id', '!=', Auth::id())->get();
+
+		foreach ($otherUsers as $user)
+		{
+			// Вычисляем количество непрочитанных для этого пользователя в этом чате
+			$unreadCount = $chat->getUnreadCountForUser($user);
+			broadcast(new NewMessageNotification($message, $user, $unreadCount));
 		}
 
 		return back()->with('success', 'Сообщение отправлено');

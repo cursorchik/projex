@@ -2,34 +2,24 @@ import React, {useState} from 'react';
 import {Link, router, usePage} from '@inertiajs/react';
 import {Bell} from 'lucide-react';
 
-interface Notification
-{
-	id: string;
-	type: string;
-	data: {
-		message: string;
-		type: string;
-		lot_id?: number;
-		chat_room_id?: number;
-		message_id?: number;
-	};
-	read_at: string | null;
-	created_at: string;
-	updated_at: string;
-}
+import {useNotificationStore} from '@/stores/notificationStore';
+
 
 export default function Notifications()
 {
-	const {props} = usePage();
-	const notifications = (props.auth.user?.notifications as Notification[]) || [];
-	const unreadCount = notifications.filter((n) => !n.read_at).length;
+	const { notifications, markAllAsRead } = useNotificationStore();
 	const [isOpen, setIsOpen] = useState(false);
+	const unreadCount = notifications.filter((n) => !n.read_at).length;
 
-	const markAllAsRead = () =>
+	const handleMarkAllAsRead = () =>
 	{
 		router.put(route('notifications.mark-all-as-read'), {}, {
 			preserveScroll: true,
 			preserveState: true,
+			onSuccess: () =>
+			{
+				markAllAsRead();
+			}
 		});
 	};
 
@@ -55,7 +45,7 @@ export default function Notifications()
 						<span className="font-medium">Уведомления</span>
 						{unreadCount > 0 && (
 							<button
-								onClick={markAllAsRead}
+								onClick={handleMarkAllAsRead}
 								className="text-sm text-blue-500 hover:underline"
 							>
 								Прочитать всё
@@ -97,7 +87,7 @@ export default function Notifications()
 									{
 										return <Link
 											key={notification.id}
-											href={route(`notifications.mark-as-read/${notification.data.chat_room_id}`)}
+											href={route('notifications.mark-as-read', {id: notification.id})}
 											className={`block p-3 hover:bg-gray-50 transition cursor-pointer ${!notification.read_at ? 'bg-blue-50' : ''}`}
 										>
 											<div className="text-sm text-gray-800">{notification.data.message}</div>
